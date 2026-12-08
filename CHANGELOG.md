@@ -2,7 +2,7 @@
 
 ## 1.0.9 (2026-12-08)
 
-Android version code **17**.
+Android version code **18**.
 
 - A Coinbase, Binance, or Kraken trade file adds the Bitcoin trades to the book already saved. A SatStack CSV or JSON file still replaces the book.
 - JSON export asks for a JSON password when none is saved. That password locks the backup. The app PIN only opens SatStack. Import asks for the same password.
