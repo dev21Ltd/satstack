@@ -8,15 +8,10 @@ The book and JSON backups are quantum resistant. Both are encrypted with AES-256
 
 ## What's new in 1.0.9
 
-- A Coinbase, Binance, or Kraken trade file adds the Bitcoin trades to the book already saved. A SatStack CSV or JSON file still replaces the book.
-- JSON export asks for a JSON password when none is saved. That password locks the backup. The app PIN only opens SatStack.
-- The book and JSON backups are encrypted with AES-256.
-- Clearer stack value on the chart
-- Warmer panels on the chart, donations, and import
-- Purchase and sale days are easier to see
-- Orange donation heart
-- Prices stay on the same calendar day worldwide
-- Full-screen chart follows the live price
+- Import Coinbase, Binance, or Kraken trades into the book you already have.
+- A SatStack file still replaces the book.
+- JSON backups use their own password.
+- Clearer chart, with prices kept on the right day.
 
 ## What's new in 1.0.8
 

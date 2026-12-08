@@ -1,8 +1,6 @@
 SatStack 1.0.9
 
-• Import Bitcoin trades from a Coinbase, Binance, or Kraken file. They are added to the book you already have.
-• A SatStack CSV or JSON file still replaces the book. Export a copy first.
-• JSON backups use their own password, separate from the app PIN.
-• Clearer stack value on the chart. Prices stay on the same calendar day worldwide.
-• Full-screen chart follows the live price.
-• The book and JSON backups are encrypted with AES-256.
+• Import Coinbase, Binance, or Kraken trades into the book you already have.
+• A SatStack file still replaces the book.
+• JSON backups use their own password.
+• Clearer chart, with prices kept on the right day.
