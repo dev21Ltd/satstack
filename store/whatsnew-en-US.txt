@@ -1,4 +1,8 @@
-SatStack 1.0.8
+SatStack 1.0.9
 
-• Chart update
-• More accurate stack value for every range, from 1 month to Max
+• Import Bitcoin trades from a Coinbase, Binance, or Kraken file. They are added to the book you already have.
+• A SatStack CSV or JSON file still replaces the book. Export a copy first.
+• JSON backups use their own password, separate from the app PIN.
+• Clearer stack value on the chart. Prices stay on the same calendar day worldwide.
+• Full-screen chart follows the live price.
+• The book and JSON backups are encrypted with AES-256.

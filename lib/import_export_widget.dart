@@ -277,7 +277,7 @@ class _ImportExportDialogState extends State<ImportExportDialog> with SingleTick
         child: Row(children: [
           Icon(Icons.security, color: Colors.green, size: isSmallScreen ? 16 : 18),
           const SizedBox(width: 8),
-          Expanded(child: Text('JSON is encrypted with the Security Settings password (not the app PIN). After reinstall, enter that same password in Security, then import. CSV and PDF are plaintext.', style: TextStyle(color: widget.isDarkMode ? Colors.green[100] : Colors.green[800], fontSize: isSmallScreen ? 12 : 14, fontWeight: FontWeight.w500))),
+          Expanded(child: Text('JSON is locked with its own password. The app PIN only opens SatStack. After a reinstall, type that same JSON password when you import. CSV and PDF are plaintext.', style: TextStyle(color: widget.isDarkMode ? Colors.green[100] : Colors.green[800], fontSize: isSmallScreen ? 12 : 14, fontWeight: FontWeight.w500))),
         ]),
       ),
       const SizedBox(height: 16),
@@ -285,7 +285,7 @@ class _ImportExportDialogState extends State<ImportExportDialog> with SingleTick
       const SizedBox(height: 12),
       _buildFormatItem('PDF Report', 'Printable overview. Plaintext — anyone with the file can read it.', Icons.picture_as_pdf, Colors.red, isSmallScreen),
       const SizedBox(height: 8), _buildFormatItem('CSV Backup', 'Spreadsheet format for analysis. Plaintext — anyone with the file can read it.', Icons.table_chart, Colors.green, isSmallScreen),
-      const SizedBox(height: 8), _buildFormatItem('JSON Backup', 'Restores the app. Encrypted with the JSON password in Security Settings (not the app PIN). After reinstall, enter that same password in Security, then import.', Icons.code, Colors.purple, isSmallScreen),
+      const SizedBox(height: 8), _buildFormatItem('JSON Backup', 'Restores the app. Locked with the JSON password. The app PIN only opens SatStack. After a reinstall, type that same JSON password when you import.', Icons.code, Colors.purple, isSmallScreen),
       const SizedBox(height: 16),
       Text('Backup Strategy:', style: TextStyle(fontSize: isSmallScreen ? 16 : 18, fontWeight: FontWeight.w600, color: widget.isDarkMode ? Colors.white : Colors.black)),
       const SizedBox(height: 12),
@@ -294,7 +294,7 @@ class _ImportExportDialogState extends State<ImportExportDialog> with SingleTick
           Text('Frequency:', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: widget.isDarkMode ? Colors.orange[100] : Colors.orange[800])),
           Text('Maintain regular backup intervals based on your transaction activity and risk tolerance.', style: TextStyle(fontSize: 12, color: widget.isDarkMode ? Colors.orange[100] : Colors.orange[800])),
           SizedBox(height: 8), Text('Formats:', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: widget.isDarkMode ? Colors.orange[100] : Colors.orange[800])),
-          Text('Use CSV for spreadsheets (plaintext). Use JSON to restore the app; it is encrypted with the Security Settings backup password.', style: TextStyle(fontSize: 12, color: widget.isDarkMode ? Colors.orange[100] : Colors.orange[800])),
+          Text('Use CSV for spreadsheets (plaintext). Use JSON to restore the app. The JSON password locks that file. The app PIN only opens SatStack.', style: TextStyle(fontSize: 12, color: widget.isDarkMode ? Colors.orange[100] : Colors.orange[800])),
         ]),
       ),
       const SizedBox(height: 16),
@@ -312,8 +312,8 @@ class _ImportExportDialogState extends State<ImportExportDialog> with SingleTick
             SizedBox(height: 4),
             Text('• All exported files are automatically saved to app storage for backup', style: TextStyle(fontSize: 12, color: widget.isDarkMode ? Colors.blue[100] : Colors.blue[800])), // UPDATED
             Text('• JSON preserves all your app settings and preferences', style: TextStyle(fontSize: 12, color: widget.isDarkMode ? Colors.blue[100] : Colors.blue[800])),
-            Text('• Set the JSON backup password in Security Settings before export (not your app PIN)', style: TextStyle(fontSize: 12, color: widget.isDarkMode ? Colors.blue[100] : Colors.blue[800])),
-            Text('• After reinstall, set the same JSON password in Security Settings, then import the file', style: TextStyle(fontSize: 12, color: widget.isDarkMode ? Colors.blue[100] : Colors.blue[800])),
+            Text('• Export asks for a JSON password if one is not set yet. That password locks the file', style: TextStyle(fontSize: 12, color: widget.isDarkMode ? Colors.blue[100] : Colors.blue[800])),
+            Text('• After a reinstall, type that same JSON password when you import. The app PIN only opens SatStack', style: TextStyle(fontSize: 12, color: widget.isDarkMode ? Colors.blue[100] : Colors.blue[800])),
             Text('• Changing that password means older JSON files still need the previous one', style: TextStyle(fontSize: 12, color: widget.isDarkMode ? Colors.blue[100] : Colors.blue[800])),
             Text('• JSON is encrypted; CSV and PDF are plaintext — keep those private', style: TextStyle(fontSize: 12, color: widget.isDarkMode ? Colors.blue[100] : Colors.blue[800])),
             Text('• You can save additional copies to any folder location on your device', style: TextStyle(fontSize: 12, color: widget.isDarkMode ? Colors.blue[100] : Colors.blue[800])), // UPDATED
@@ -373,7 +373,7 @@ class _ImportExportDialogState extends State<ImportExportDialog> with SingleTick
       Text('Export Your Data', style: TextStyle(fontSize: isSmallScreen ? 16 : 18, fontWeight: FontWeight.w600, color: widget.isDarkMode ? Colors.white : Colors.black)),
       const SizedBox(height: 8),
       Text(
-        'JSON is encrypted with the password in Security Settings. CSV and PDF are plaintext.',
+        'JSON is locked with its own password. The app PIN only opens SatStack. CSV and PDF are plaintext.',
         style: TextStyle(fontSize: isSmallScreen ? 12 : 14, color: widget.isDarkMode ? Colors.white70 : Colors.black54),
         textAlign: TextAlign.center,
       ),
@@ -397,7 +397,7 @@ class _ImportExportDialogState extends State<ImportExportDialog> with SingleTick
         child: Row(children: [
           Icon(Icons.warning_amber_rounded, color: Colors.orange, size: isSmallScreen ? 16 : 18),
           const SizedBox(width: 8),
-          Expanded(child: Text('Set the JSON backup password in Security Settings first. CSV and PDF stay readable to anyone with the file.', style: TextStyle(color: widget.isDarkMode ? Colors.orange[100] : Colors.orange[800], fontSize: isSmallScreen ? 12 : 14, fontWeight: FontWeight.w500))),
+          Expanded(child: Text('If the JSON password is not set yet, export asks you to create one. CSV and PDF stay readable to anyone with the file.', style: TextStyle(color: widget.isDarkMode ? Colors.orange[100] : Colors.orange[800], fontSize: isSmallScreen ? 12 : 14, fontWeight: FontWeight.w500))),
         ]),
       ),
     ]));
@@ -407,7 +407,9 @@ class _ImportExportDialogState extends State<ImportExportDialog> with SingleTick
     return SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
       Text('Import Data', style: TextStyle(fontSize: isSmallScreen ? 16 : 18, fontWeight: FontWeight.w600, color: widget.isDarkMode ? Colors.white : Colors.black)),
       const SizedBox(height: 8),
-      Text('After a reinstall, enter the JSON password in Security Settings, then import the file.', style: TextStyle(fontSize: isSmallScreen ? 12 : 14, color: widget.isDarkMode ? Colors.white70 : Colors.black54), textAlign: TextAlign.center),
+      Text('A Coinbase, Binance, or Kraken trade CSV adds the Bitcoin trades to this book. A SatStack CSV or a JSON file still replaces what is saved.', style: TextStyle(fontSize: isSmallScreen ? 12 : 14, color: widget.isDarkMode ? Colors.white70 : Colors.black54), textAlign: TextAlign.center),
+      const SizedBox(height: 8),
+      Text('If this phone does not have the JSON password, import asks you to type the one from the export. The app PIN only opens SatStack.', style: TextStyle(fontSize: isSmallScreen ? 12 : 14, color: widget.isDarkMode ? Colors.white70 : Colors.black54), textAlign: TextAlign.center),
       const SizedBox(height: 20),
       Column(children: [
         _buildOption(icon: Icons.file_upload, title: 'CSV File', color: Colors.orange, onTap: () {
@@ -425,7 +427,7 @@ class _ImportExportDialogState extends State<ImportExportDialog> with SingleTick
         child: Row(children: [
           Icon(Icons.warning_amber_rounded, color: Colors.orange, size: isSmallScreen ? 14 : 16),
           const SizedBox(width: 8),
-          Expanded(child: Text('Importing will replace your current data. Make sure to export first!', style: TextStyle(color: widget.isDarkMode ? Colors.orange[100] : Colors.orange[800], fontSize: isSmallScreen ? 12 : 14, fontWeight: FontWeight.w500))),
+          Expanded(child: Text('A SatStack CSV or JSON file replaces this book. Export a copy first. An exchange trade file adds to the book instead.', style: TextStyle(color: widget.isDarkMode ? Colors.orange[100] : Colors.orange[800], fontSize: isSmallScreen ? 12 : 14, fontWeight: FontWeight.w500))),
         ]),
       ),
     ]));

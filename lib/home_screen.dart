@@ -160,11 +160,11 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
 
   void _showImportAnimation(String message) => _showDoneSnack(message);
 
-  void _showDoneSnack(String message) {
-    _showMessengerSnack(message, Colors.green);
+  void _showDoneSnack(String message, {Duration duration = const Duration(seconds: 3)}) {
+    _showMessengerSnack(message, Colors.green, duration: duration);
   }
 
-  void _showMessengerSnack(String message, Color color) {
+  void _showMessengerSnack(String message, Color color, {Duration duration = const Duration(seconds: 3)}) {
     if (!mounted) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -173,7 +173,7 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
       messenger.showSnackBar(SnackBar(
         content: Text(message),
         backgroundColor: color,
-        duration: const Duration(seconds: 3),
+        duration: duration,
       ));
     });
   }
@@ -210,16 +210,44 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
     return SecurityService().getJsonBackupPassword();
   }
 
+  /// Opens Security Settings on the JSON password. Returns true when one was saved.
+  Future<bool> _offerToSetJsonPassword() async {
+    final appState = Provider.of<AppState>(context, listen: false);
+    if (!mounted) return false;
+    final go = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => JsonPasswordNeededDialog(isDarkMode: appState.isDarkMode),
+    );
+    if (go != true || !mounted) return false;
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => SecuritySettingsDialog(
+        isDarkMode: appState.isDarkMode,
+        focusJsonPassword: true,
+      ),
+    );
+    return saved == true;
+  }
+
+  Future<String?> _passwordForJsonExport() async {
+    final existing = await _storedJsonBackupPassword();
+    if (existing != null) return existing;
+    final saved = await _offerToSetJsonPassword();
+    if (!saved || !mounted) return null;
+    return _storedJsonBackupPassword();
+  }
+
+  Future<String?> _askJsonPasswordUsedAtExport() {
+    final appState = Provider.of<AppState>(context, listen: false);
+    return showDialog<String>(
+      context: context,
+      builder: (dialogContext) => JsonPasswordEntryDialog(isDarkMode: appState.isDarkMode),
+    );
+  }
+
   void _saveJsonBackup(BuildContext context) async {
-    final password = await _storedJsonBackupPassword();
-    if (!mounted) return;
-    if (password == null) {
-      _showMessengerSnack(
-        'Set a JSON backup password in Security Settings first. It is not your app PIN.',
-        Colors.red,
-      );
-      return;
-    }
+    final password = await _passwordForJsonExport();
+    if (!mounted || password == null) return;
     try {
       final storageService = StorageService();
       await storageService.exportData(format: 'json', shareAfterSave: false, backupPassword: password);
@@ -235,15 +263,8 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
     try {
       String? password;
       if (format == 'json') {
-        password = await _storedJsonBackupPassword();
-        if (!mounted) return;
-        if (password == null) {
-          _showMessengerSnack(
-            'Set a JSON backup password in Security Settings first. It is not your app PIN.',
-            Colors.red,
-          );
-          return;
-        }
+        password = await _passwordForJsonExport();
+        if (!mounted || password == null) return;
       }
       final storageService = StorageService();
       await storageService.exportData(format: format, shareAfterSave: true, backupPassword: password);
@@ -259,15 +280,19 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
       final appState = Provider.of<AppState>(this.context, listen: false);
       final storageService = StorageService();
       print('Starting import with format: $format');
-      await storageService.importData(format: format);
+      final imported = await storageService.importData(format: format);
       print('Import completed, reloading app state...');
       if (!mounted) return;
       await appState.reloadAllData();
       print('App state reloaded');
       if (!mounted) return;
-      _showDoneSnack(
-        'Imported ${appState.purchases.length} purchases and ${appState.sales.length} sales',
-      );
+      if (imported.exchangeMerge) {
+        _showDoneSnack(imported.message, duration: const Duration(seconds: 8));
+      } else {
+        _showDoneSnack(
+          'Imported ${appState.purchases.length} purchases and ${appState.sales.length} sales',
+        );
+      }
     } on ImportCancelledException {
       return;
     } on EncryptedBackupRequired catch (required) {
@@ -279,17 +304,19 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
   }
 
   Future<void> _importEncryptedJson(String json) async {
-    final password = await _storedJsonBackupPassword();
+    var password = await _storedJsonBackupPassword();
     if (!mounted) return;
+    final typedNow = password == null;
     if (password == null) {
-      _showImportError(
-        'Set the JSON backup password in Security Settings (the one used when this file was exported), then import again.',
-      );
-      return;
+      password = await _askJsonPasswordUsedAtExport();
+      if (password == null || !mounted) return;
     }
     try {
       final appState = Provider.of<AppState>(this.context, listen: false);
       await StorageService().importDataFromJsonString(json, backupPassword: password);
+      if (typedNow) {
+        await SecurityService().setJsonBackupPassword(password);
+      }
       await appState.reloadAllData();
       if (!mounted) return;
       _showDoneSnack(
@@ -303,8 +330,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
   void _showImportError(Object error) {
     final raw = error.toString().toLowerCase();
     final message = raw.contains('invalid password') || raw.contains('corrupt')
-        ? 'Wrong JSON backup password. Set the password from export in Security Settings, then try again. Not your app PIN.'
-        : (error is String ? error : 'Import failed: $error');
+        ? 'Wrong JSON password. Type the one you chose when you exported this file. The app PIN only opens SatStack.'
+        : raw.contains('not a trade export')
+            ? 'That file is not a trade export. Use the Coinbase transactions CSV, Binance spot trade history, or the Kraken trades file. The book was not changed.'
+            : (error is String ? error : 'Import failed: $error');
     _showMessengerSnack(message, Colors.red);
   }
 

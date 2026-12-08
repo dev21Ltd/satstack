@@ -4,6 +4,20 @@
 
 SatStack is an open source, privacy-focused Bitcoin portfolio tracker. All data stays on your device - no accounts, no tracking, no cloud storage.
 
+The book and JSON backups are quantum resistant. Both are encrypted with AES-256, which a quantum computer does not break. Those files do not use RSA or elliptic-curve keys. Live price calls use ordinary HTTPS, and CSV and PDF exports stay plaintext.
+
+## What's new in 1.0.9
+
+- A Coinbase, Binance, or Kraken trade file adds the Bitcoin trades to the book already saved. A SatStack CSV or JSON file still replaces the book.
+- JSON export asks for a JSON password when none is saved. That password locks the backup. The app PIN only opens SatStack.
+- The book and JSON backups are encrypted with AES-256.
+- Clearer stack value on the chart
+- Warmer panels on the chart, donations, and import
+- Purchase and sale days are easier to see
+- Orange donation heart
+- Prices stay on the same calendar day worldwide
+- Full-screen chart follows the live price
+
 ## What's new in 1.0.8
 
 - Chart update
@@ -50,7 +64,7 @@ Full notes: [CHANGELOG.md](CHANGELOG.md)
 - 📊 **Portfolio Tracking**: Track Bitcoin purchases & sales
 - 💰 **Multiple Currencies**: USD, GBP, EUR, CAD, AUD, JPY, CNY
 - 📈 **Real-time Prices**: Live Bitcoin price updates
-- 🔐 **Security**: PIN wraps the Hive AES key; boxes stay closed until unlock
+- 🔐 **Security**: PIN wraps the Hive AES-256 key; the book and JSON backups are quantum resistant
 - 📱 **Platforms**: Android (supported). Web compiles. iOS is not maintained in this tree.
 - 📤 **Export**: Encrypted JSON backups; plaintext CSV/PDF reports
 - 🎨 **Themes**: Dark/Light mode
@@ -114,7 +128,7 @@ satstack/
 ❌ No third-party sharing
 
 ### What We Do:
-✅ Hive AES encryption of purchases, sales, and preferences
+✅ Hive AES-256 encryption of purchases, sales, and preferences. Quantum resistant, along with JSON backups
 
 ✅ PIN hashes (not plaintext) plus lockout
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.9 (2026-12-08)
+
+Android version code **17**.
+
+- A Coinbase, Binance, or Kraken trade file adds the Bitcoin trades to the book already saved. A SatStack CSV or JSON file still replaces the book.
+- JSON export asks for a JSON password when none is saved. That password locks the backup. The app PIN only opens SatStack. Import asks for the same password.
+- The book and JSON backups are encrypted with AES-256.
+- Clearer stack value on the chart
+- Warmer panels on the chart, donations, and import
+- Purchase and sale days are easier to see
+- Orange donation heart
+- Prices stay on the same calendar day worldwide
+- Full-screen chart follows the live price
+
 ## 1.0.8 (2026-10-19)
 
 Android version code **16**.

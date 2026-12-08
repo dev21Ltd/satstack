@@ -62,8 +62,14 @@ class TimeRangeSelector extends StatelessWidget {
 class SecuritySettingsDialog extends StatefulWidget {
   final bool isDarkMode;
   final VoidCallback? onSecurityChanged;
+  final bool focusJsonPassword;
 
-  const SecuritySettingsDialog({Key? key, required this.isDarkMode, this.onSecurityChanged}) : super(key: key);
+  const SecuritySettingsDialog({
+    Key? key,
+    required this.isDarkMode,
+    this.onSecurityChanged,
+    this.focusJsonPassword = false,
+  }) : super(key: key);
 
   @override
   _SecuritySettingsDialogState createState() => _SecuritySettingsDialogState();
@@ -77,6 +83,8 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
   final TextEditingController _answerController = TextEditingController();
   final TextEditingController _jsonBackupPasswordController = TextEditingController();
   final TextEditingController _jsonBackupConfirmController = TextEditingController();
+  final FocusNode _jsonPasswordFocus = FocusNode();
+  final GlobalKey _jsonSectionKey = GlobalKey();
   String _selectedSecurityType = SecurityService.noSecurity;
   bool _isSettingUp = false;
   bool _obscurePin = true;
@@ -88,6 +96,18 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
   void initState() {
     super.initState();
     _loadSecuritySettings();
+    if (widget.focusJsonPassword) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _revealJsonPassword());
+    }
+  }
+
+  void _revealJsonPassword() {
+    if (!mounted) return;
+    final target = _jsonSectionKey.currentContext;
+    if (target != null) {
+      Scrollable.ensureVisible(target, alignment: 0.1, duration: const Duration(milliseconds: 250));
+    }
+    _jsonPasswordFocus.requestFocus();
   }
 
   Future<void> _loadSecuritySettings() async {
@@ -106,6 +126,7 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
     _answerController.dispose();
     _jsonBackupPasswordController.dispose();
     _jsonBackupConfirmController.dispose();
+    _jsonPasswordFocus.dispose();
     super.dispose();
   }
 
@@ -131,20 +152,24 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
               Expanded(child: Text('Security Settings', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: textColor), overflow: TextOverflow.ellipsis)),
             ]),
             const SizedBox(height: 16),
-            _buildSectionLabel('App PIN', textColor),
+            _buildSectionLabel('App PIN', textColor, subtitle: 'Opens SatStack. You can leave this off.'),
             _buildSecurityTypeDropdown(textColor, cardColor, borderColor),
             if (_selectedSecurityType == SecurityService.pinSecurity && _isSettingUp)
               _buildPinSetup(textColor, cardColor),
             if (_selectedSecurityType != SecurityService.noSecurity && _isSettingUp)
               _buildBackupQuestion(textColor, cardColor),
-            _buildSectionLabel('JSON password', textColor),
-            _buildJsonBackupPassword(textColor, cardColor),
+            _buildSectionLabel(
+              'JSON password',
+              textColor,
+              subtitle: 'Locks the backup file. The app PIN only opens SatStack.',
+            ),
+            KeyedSubtree(key: _jsonSectionKey, child: _buildJsonBackupPassword(textColor, cardColor)),
             const SizedBox(height: 20),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 TextButton(
-                  onPressed: _saving ? null : () => Navigator.of(context).pop(),
+                  onPressed: _saving ? null : () => Navigator.of(context).pop(false),
                   child: Text('Cancel', style: TextStyle(color: textColor.withOpacity(0.7))),
                 ),
                 const SizedBox(width: 8),
@@ -172,12 +197,18 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
     );
   }
 
-  Widget _buildSectionLabel(String title, Color textColor) {
+  Widget _buildSectionLabel(String title, Color textColor, {String? subtitle}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Text(
-        title,
-        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: textColor),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: textColor)),
+          if (subtitle != null) ...[
+            const SizedBox(height: 4),
+            Text(subtitle, style: TextStyle(fontSize: 12, height: 1.3, color: textColor.withOpacity(0.7))),
+          ],
+        ],
       ),
     );
   }
@@ -320,11 +351,12 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Encrypts JSON backups. Not the app PIN. After a reinstall, type this same password here, then import the file.',
+          'Keep this password. After a reinstall, type the same one when you import the file.',
           style: TextStyle(fontSize: 12, color: textColor.withOpacity(0.7)),
         ),
         const SizedBox(height: 8),
         TextField(
+          focusNode: _jsonPasswordFocus,
           controller: _jsonBackupPasswordController,
           obscureText: _obscureJsonBackup,
           autocorrect: false,
@@ -441,7 +473,133 @@ class _SecuritySettingsDialogState extends State<SecuritySettingsDialog> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(securityStatus)));
 
     widget.onSecurityChanged?.call();
-    Navigator.of(context).pop();
+    if (!mounted) return;
+    Navigator.of(context).pop(jsonChanged);
+  }
+}
+
+/// Shown when an export needs a JSON password and none is saved yet.
+class JsonPasswordNeededDialog extends StatelessWidget {
+  final bool isDarkMode;
+
+  const JsonPasswordNeededDialog({Key? key, required this.isDarkMode}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final textColor = isDarkMode ? Colors.white : Colors.black;
+    return AlertDialog(
+      backgroundColor: satDialogFill(isDarkMode),
+      shape: satDialogShape(isDarkMode),
+      title: Text('JSON password needed', style: TextStyle(color: textColor)),
+      content: Text(
+        'The JSON password locks the backup file. The app PIN only opens SatStack.',
+        style: TextStyle(color: textColor.withOpacity(0.85), height: 1.35),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text('Not now', style: TextStyle(color: textColor.withOpacity(0.7))),
+        ),
+        ElevatedButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFFF7931A),
+            foregroundColor: Colors.black,
+            elevation: 0,
+          ),
+          child: const Text('Set JSON password'),
+        ),
+      ],
+    );
+  }
+}
+
+/// Asks for the password that already encrypted a backup. Does not create a new one.
+class JsonPasswordEntryDialog extends StatefulWidget {
+  final bool isDarkMode;
+
+  const JsonPasswordEntryDialog({Key? key, required this.isDarkMode}) : super(key: key);
+
+  @override
+  State<JsonPasswordEntryDialog> createState() => _JsonPasswordEntryDialogState();
+}
+
+class _JsonPasswordEntryDialogState extends State<JsonPasswordEntryDialog> {
+  final TextEditingController _controller = TextEditingController();
+  bool _obscure = true;
+  String? _error;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final value = _controller.text;
+    if (!PinCrypto.isValidBackupPassword(value)) {
+      setState(() => _error = 'Use at least $backupMinPasswordLength characters');
+      return;
+    }
+    Navigator.of(context).pop(value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textColor = widget.isDarkMode ? Colors.white : Colors.black;
+    final cardColor = widget.isDarkMode ? const Color(0xFF322C28) : const Color(0xFFF3F0EA);
+    return AlertDialog(
+      backgroundColor: satDialogFill(widget.isDarkMode),
+      shape: satDialogShape(widget.isDarkMode),
+      title: Text('Enter JSON password', style: TextStyle(color: textColor)),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Type the JSON password you chose when you exported this file. The app PIN only opens SatStack.',
+            style: TextStyle(color: textColor.withOpacity(0.85), height: 1.35),
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _controller,
+            obscureText: _obscure,
+            autofocus: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            keyboardType: TextInputType.visiblePassword,
+            onSubmitted: (_) => _submit(),
+            decoration: InputDecoration(
+              labelText: 'JSON password',
+              errorText: _error,
+              border: const OutlineInputBorder(),
+              filled: true,
+              fillColor: cardColor,
+              suffixIcon: IconButton(
+                icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility, color: textColor.withOpacity(0.6)),
+                onPressed: () => setState(() => _obscure = !_obscure),
+              ),
+            ),
+            style: TextStyle(color: textColor),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text('Cancel', style: TextStyle(color: textColor.withOpacity(0.7))),
+        ),
+        ElevatedButton(
+          onPressed: _submit,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFFF7931A),
+            foregroundColor: Colors.black,
+            elevation: 0,
+          ),
+          child: const Text('Import'),
+        ),
+      ],
+    );
   }
 }
 

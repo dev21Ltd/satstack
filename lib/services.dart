@@ -22,6 +22,7 @@ import 'hive_boxes.dart';
 import 'platform/local_fs.dart';
 import 'platform/pinned_http.dart';
 import 'pin_crypto.dart';
+import 'exchange_import.dart';
 
 class RateLimitException implements Exception {
   @override String toString() => 'Rate limit exceeded';
@@ -732,8 +733,26 @@ class StorageService {
     }
   }
 
-  Future<void> importDataFromCsv(String csvString) async {
+  Future<DataImportResult> importDataFromCsv(String csvString) async {
     try {
+      final rejected = exchangeCsvRejection(csvString);
+      if (rejected != null) throw Exception(rejected);
+      final exchange = parseExchangeCsv(csvString);
+      if (exchange != null) {
+        final merged = mergeExchangeTrades(
+          purchases: await loadPurchases(),
+          sales: await loadSales(),
+          parsed: exchange,
+        );
+        if (merged.purchasesAdded > 0) await savePurchases(merged.purchases);
+        if (merged.salesAdded > 0) await saveSales(merged.sales);
+        print('Exchange import added ${merged.purchasesAdded} purchases, ${merged.salesAdded} sales, ${merged.rowsLeftOut} left out');
+        return DataImportResult.exchange(
+          purchasesAdded: merged.purchasesAdded,
+          salesAdded: merged.salesAdded,
+          rowsLeftOut: merged.rowsLeftOut,
+        );
+      }
       print('Starting CSV import...');
       if (csvString.startsWith('\uFEFF')) csvString = csvString.substring(1);
       String delimiter = _detectDelimiter(csvString);
@@ -776,8 +795,10 @@ class StorageService {
       } else {
         throw Exception('No valid purchase or sale data found in CSV. Please check the file format.');
       }
+      return const DataImportResult.replaced();
     } catch (e) {
       print('CSV import error: $e');
+      if (e is Exception && e.toString().startsWith('Exception: Failed to import CSV')) rethrow;
       throw Exception('Failed to import CSV: ${e.toString()}');
     }
   }
@@ -970,17 +991,23 @@ class StorageService {
     return ',';
   }
 
-  Future<void> importData({String format = 'auto'}) async {
+  Future<DataImportResult> importData({String format = 'auto'}) async {
     try {
       FilePickerResult? result = await FilePicker.platform.pickFiles(type: FileType.any, allowMultiple: false);
       if (result != null && result.files.isNotEmpty) {
         final file = result.files.first;
         print('Selected file: ${file.name}, size: ${file.size} bytes');
+        final name = file.name.toLowerCase();
+        if (name.endsWith('.zip')) {
+          final csv = csvTextFromZip(await _readFileBytes(file));
+          if (csv == null) throw Exception('That ZIP has no trade CSV.');
+          return importDataFromCsv(csv);
+        }
         String detectedFormat = format;
         if (format == 'auto') {
-          if (file.name.toLowerCase().endsWith('.csv') || _looksLikeCsv(await _readFileContent(file))) {
+          if (name.endsWith('.csv') || _looksLikeCsv(await _readFileContent(file))) {
             detectedFormat = 'csv';
-          } else if (file.name.toLowerCase().endsWith('.json') || _looksLikeJson(await _readFileContent(file))) {
+          } else if (name.endsWith('.json') || _looksLikeJson(await _readFileContent(file))) {
             detectedFormat = 'json';
           } else {
             throw Exception('Unable to detect file format. Please use CSV or JSON.');
@@ -989,11 +1016,13 @@ class StorageService {
         print('Detected format: $detectedFormat');
         if (detectedFormat == 'csv') {
           final fileContent = await _readFileContent(file);
-          await importDataFromCsv(fileContent);
+          return importDataFromCsv(fileContent);
         } else if (detectedFormat == 'json') {
           final fileContent = await _readFileContent(file);
           await importDataFromJsonString(fileContent);
+          return const DataImportResult.replaced();
         }
+        throw Exception('Unable to detect file format. Please use CSV or JSON.');
       } else {
         throw ImportCancelledException();
       }
@@ -1005,6 +1034,12 @@ class StorageService {
       print('Import error: $e');
       throw Exception('Failed to import data: ${e.toString()}');
     }
+  }
+
+  Future<List<int>> _readFileBytes(PlatformFile file) async {
+    if (file.bytes != null) return file.bytes!;
+    if (file.path != null) return readBytesFromPath(file.path!);
+    throw Exception('Unable to read selected file');
   }
 
   Future<String> _readFileContent(PlatformFile file) async {

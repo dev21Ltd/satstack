@@ -188,7 +188,7 @@ class AppState with ChangeNotifier {
       print('Reloading all data...');
       await _loadPurchases();
       await _loadSales();
-      if (kDebugMode && const bool.fromEnvironment('SEED_DEMO')) {
+      if (kDebugMode && const bool.fromEnvironment('SEED_DEMO') && _purchases.isEmpty && _sales.isEmpty) {
         await seedDemoPortfolio(_storageService);
         await _loadPurchases();
         await _loadSales();
@@ -255,7 +255,7 @@ class AppState with ChangeNotifier {
       print('Loading initial data...');
       await _loadPurchases();
       await _loadSales();
-      if (kDebugMode && const bool.fromEnvironment('SEED_DEMO')) {
+      if (kDebugMode && const bool.fromEnvironment('SEED_DEMO') && _purchases.isEmpty && _sales.isEmpty) {
         await seedDemoPortfolio(_storageService);
         await _loadPurchases();
         await _loadSales();
