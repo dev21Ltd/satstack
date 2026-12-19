@@ -141,7 +141,7 @@ Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 ## 📄 License
 This project is licensed under the MIT License - see the LICENSE file for details.
 
-Copyright © 2026 dev21Ltd. All rights reserved.
+Copyright © 2026 dev21Ltd.
 
 The SatStack name and logo are trademarks.
 
