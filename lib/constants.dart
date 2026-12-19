@@ -8,6 +8,16 @@ enum Denomination { BTC, SATS }
 
 const Color bitcoinOrange = Color(0xFFF7931A);
 
+/// Marketing version from pubspec.yaml (`1.0.9+18` → `1.0.9`).
+/// Flutter injects [FLUTTER_BUILD_NAME] on run, test, and release builds.
+const String satstackVersion = String.fromEnvironment(
+  'FLUTTER_BUILD_NAME',
+  defaultValue: '1.0.9',
+);
+
+const String satstackUserAgent =
+    'SatStack/$satstackVersion (https://github.com/dev21Ltd/satstack)';
+
 String currencyToString(Currency c) {
   switch (c) {
     case Currency.USD: return 'USD';
