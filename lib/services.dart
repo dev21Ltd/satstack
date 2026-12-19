@@ -63,7 +63,7 @@ class SaveCancelledException implements Exception {
 }
 
 class ApiService {
-  static const _userAgent = 'SatStack/1.0.1 (https://github.com/dev21Ltd/satstack)';
+  static const userAgent = satstackUserAgent;
 
   static Future<T> _withRetry<T>(Future<T> Function() action) async {
     var delay = const Duration(seconds: 2);
@@ -83,7 +83,7 @@ class ApiService {
   static Future<PinnedHttpResponse> _get(Uri uri, {Duration timeout = const Duration(seconds: 15)}) {
     return pinnedGet(
       uri,
-      headers: {'User-Agent': _userAgent},
+      headers: {'User-Agent': userAgent},
       timeout: timeout,
     );
   }

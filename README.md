@@ -66,15 +66,15 @@ Full notes: [CHANGELOG.md](CHANGELOG.md)
 
 ## 📱 Download
 
-- **Google Play:** [https://play.google.com/store/apps/details?id=com.dev21ltd.satstack](https://play.google.com/store/apps/details?id=com.dev21ltd.satstack)
-- **GitHub Releases:** https://github.com/dev21Ltd/satstack/releases
+- **Google Play:** [https://play.google.com/store/apps/details?id=com.dev21ltd.satstack](https://play.google.com/store/apps/details?id=com.dev21ltd.satstack) — main download for the Android app
+- **GitHub Releases:** [https://github.com/dev21Ltd/satstack/releases](https://github.com/dev21Ltd/satstack/releases) — version notes and source tags. These releases do not include APK files.
 - **Source:** clone this repo and run with Flutter
 - iOS / App Store is not maintained in this tree
 
 ## 🚀 Getting Started
 
 ### For Users
-Android is the supported app. Get it on [Google Play](https://play.google.com/store/apps/details?id=com.dev21ltd.satstack) or watch [Releases](https://github.com/dev21Ltd/satstack/releases).
+Android is the supported app. Get it on [Google Play](https://play.google.com/store/apps/details?id=com.dev21ltd.satstack). Release notes are on [GitHub Releases](https://github.com/dev21Ltd/satstack/releases).
 
 
 ### For Developers
@@ -147,6 +147,8 @@ The SatStack name and logo are trademarks.
 
 ## 🔗 Links
 - [GitHub Repository](https://github.com/dev21Ltd/satstack)
+- [Google Play](https://play.google.com/store/apps/details?id=com.dev21ltd.satstack)
+- [X / @Dev21Ltd](https://x.com/Dev21Ltd)
 - [Changelog](CHANGELOG.md)
 - [Privacy Policy](PRIVACY.md)
 - [Terms of Service](TERMS.md)
